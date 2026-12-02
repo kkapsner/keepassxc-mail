@@ -92,7 +92,7 @@ async function run(){
 		}
 	}
 	
-	const fileName = `${manifest.name}-${manifest.version}.xpi`.replace(/\s+/g, "-");
+	const fileName = `${manifest.browser_specific_settings.gecko.id}-${manifest.version}.xpi`.replace(/\s+/g, "-");
 	const filePath = path.join(outputFolder, fileName);
 	try {
 		await fs.promises.unlink(filePath);
