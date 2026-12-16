@@ -4,6 +4,47 @@ const path = require("path");
 
 const fs = require("fs");
 
+class ModifiedFile {
+	restored = false;
+	static files = new Map();
+	static async construct(filePath){
+		if (filePath in this.files){
+			return this.files.get(filePath);
+		}
+		
+		const file = new ModifiedFile();
+		this.files.set(filePath, file);
+		file.filePath = filePath;
+		file.originalContentPath = filePath + ".omjs";
+		file.content = await fs.promises.readFile(filePath, {encoding: "utf-8"});
+		file.modifiedContent = file.content;
+		await fs.promises.rename(filePath, file.originalContentPath);
+		await fs.promises.writeFile(filePath, file.modifiedContent, {encoding: "utf-8"});
+		return file;
+	}
+	static async restoreAll(){
+		return Promise.all(Array.from(this.files.values()).map(async function(modifiedFile){
+			console.log("restoring", modifiedFile.filePath);
+			await modifiedFile.restore();
+		}));
+	}
+	
+	async replace(search, replace){
+		this.modifiedContent = this.modifiedContent.replace(search, replace);
+		await fs.promises.writeFile(this.filePath, this.modifiedContent, {encoding: "utf-8"});
+		return this;
+	}
+	
+	async restore(){
+		if (this.restored){
+			return;
+		}
+		
+		await fs.promises.rm(this.filePath);
+		await fs.promises.rename(this.originalContentPath, this.filePath);
+	}
+}
+
 function leftPad(number, size){
 	const str = number.toFixed(0);
 	const missing = size - str.length;
@@ -37,18 +78,10 @@ function updateVersion(version){
 
 async function updateImports(filePath, version){
 	console.log("Updating imports in", filePath);
-	const content = await fs.promises.readFile(filePath, {encoding: "utf-8"});
-	const modifiedContent = content.replace(
+	return await (await ModifiedFile.construct(filePath)).replace(
 		/((?:^|[\n\r;])\s*import\s+[\s{}a-zA-Z0-9_,]+\s+from\s+"\.[a-zA-Z0-9/._-]+)\??[0-9.]*";/g,
 		`$1?${version}";`
 	);
-	const originalContentPath = filePath + ".omjs";
-	await fs.promises.rename(filePath, originalContentPath);
-	await fs.promises.writeFile(filePath, modifiedContent, {encoding: "utf-8"});
-	return {
-		originalFilePath: filePath,
-		originalContentPath
-	};
 }
 
 async function updateAllImports(folder, version){
@@ -66,19 +99,6 @@ async function run(){
 	"use strict";
 	
 	const baseFolder = path.join(__dirname, "..");
-	
-	const manifest = require("../manifest.json");
-	console.log("updating version");
-	manifest.version = updateVersion(manifest.version);
-	console.log("... new:", manifest.version);
-	console.log("updating manifest.json");
-	await fs.promises.writeFile(
-		path.join(baseFolder, "manifest.json"),
-		JSON.stringify(manifest, undefined, "\t"),
-		{encoding: "utf-8"}
-	);
-	const modifiedModules = await updateAllImports(path.join(baseFolder, "experiment", "modules"), manifest.version);
-	
 	const outputFolder = path.join(baseFolder, "mail-ext-artifacts");
 	try {
 		await fs.promises.access(outputFolder, fs.constants.F_OK);
@@ -92,34 +112,56 @@ async function run(){
 		}
 	}
 	
-	const fileName = `${manifest.browser_specific_settings.gecko.id}-${manifest.version}.xpi`.replace(/\s+/g, "-");
-	const filePath = path.join(outputFolder, fileName);
-	try {
-		await fs.promises.unlink(filePath);
-	}
-	catch (e){}
-	
-	const exclude = [
-		"experiment/modules/*.omjs", "experiment/modules/**/*.omjs",
-		"mail-ext-artifacts/", "mail-ext-artifacts/*",
-		"versions/*",
-		"crowdin.yml",
-		"README.md",
-		"node_modules/*", ".*", "**/.*", "package*", "src/"];
-	
-	const args = ["-r", filePath, "./", "--exclude", ...exclude];
-	
-	process.chdir(baseFolder);
-	
-	const zipProcess = child_process.spawn("zip", args, {stdio: "inherit"});
-	
-	zipProcess.on("exit", function(){
-		modifiedModules.forEach(async function(module){
-			console.log("restoring", module.originalFilePath);
-			await fs.promises.rm(module.originalFilePath);
-			await fs.promises.rename(module.originalContentPath, module.originalFilePath);
+	const manifest = require("../manifest.json");
+	console.log("updating version");
+	manifest.version = updateVersion(manifest.version);
+	console.log("... new:", manifest.version);
+	await updateAllImports(path.join(baseFolder, "experiment", "modules"), manifest.version);
+	const idFiles = await Promise.all(
+		["implementation.js", path.join("modules", "extension.sys.js")].map(f => ModifiedFile.construct(path.join(baseFolder, "experiment", f)))
+	);
+	let lastId = false;
+	for (let id of ["keepassxc-mail@kkapsner.de", "keepassxc-mail@keepassxc.org"]){
+		console.log("creating", id);
+		manifest.browser_specific_settings.gecko.id = id;
+		console.log("updating manifest.json");
+		await fs.promises.writeFile(
+			path.join(baseFolder, "manifest.json"),
+			JSON.stringify(manifest, undefined, "\t"),
+			{encoding: "utf-8"}
+		);
+		
+		if (lastId){
+			await Promise.all(idFiles.map(f => f.replace(lastId, id)));
+		}
+		
+		const fileName = `${manifest.browser_specific_settings.gecko.id}-${manifest.version}.xpi`.replace(/\s+/g, "-");
+		const filePath = path.join(outputFolder, fileName);
+		try {
+			await fs.promises.unlink(filePath);
+		}
+		catch (e){}
+		
+		const exclude = [
+			"experiment/*.omjs", "experiment/modules/*.omjs", "experiment/modules/**/*.omjs",
+			"mail-ext-artifacts/", "mail-ext-artifacts/*",
+			"versions/*",
+			"crowdin.yml",
+			"README.md",
+			"node_modules/*", ".*", "**/.*", "package*", "src/"];
+		
+		const args = ["-r", filePath, "./", "--exclude", ...exclude];
+		
+		process.chdir(baseFolder);
+		
+		await new Promise(function(resolve){
+			const zipProcess = child_process.spawn("zip", args, {stdio: "inherit"});
+			zipProcess.on("exit", resolve);
 		});
-	});
+		lastId = id;
+	}
+	
+	await ModifiedFile.restoreAll();
 }
 
 run();
