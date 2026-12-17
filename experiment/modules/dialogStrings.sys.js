@@ -195,6 +195,19 @@ export const {getCredentialInfoFromStrings, getCredentialInfoFromStringsAndProto
 		noLoginRequired: true,
 	});
 	masterType.forcedHost = "masterPassword://Thunderbird";
+	const passwordMgrI10n = new Localization(["toolkit/passwordmgr/passwordmgr.ftl"], true);
+	if (passwordMgrI10n){
+		const masterType = addDialogType({
+			protocol: false,
+			title:  getBundleString("commonDialog", "PromptPassword3"),
+			dialog: passwordMgrI10n.formatValueSync("primary-password-prompt-message"),
+			titleRegExp: true,
+			hostPlaceholder: "",
+			loginPlaceholder: "",
+			noLoginRequired: true,
+		});
+		masterType.forcedHost = "masterPassword://Thunderbird";
+	}
 	
 	const pgpI10n = new Localization(["messenger/openpgp/keyWizard.ftl"], true);
 	if (pgpI10n){
