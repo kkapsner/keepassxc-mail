@@ -28,7 +28,7 @@ $browserJSONPath=Get-ItemPropertyValue -path 'HKCU:\Software\Mozilla\NativeMessa
 $mailJSONPath=Join-Path -path (Split-Path -path $browserJSONPath) -childPath de.kkapsner.keepassxc_mail.json
 
 cat $browserJSONPath |
- %{$_ -replace "keepassxc-browser@keepassxc.org","keepassxc-mail@kkapsner.de"} |
+ %{$_ -replace "keepassxc-browser@keepassxc.org","keepassxc-mail@kkapsner.de\", \"keepassxc-mail@keepassxc.org"} |
  %{$_ -replace "org.keepassxc.keepassxc_browser","de.kkapsner.keepassxc_mail"} |
  Out-File -filePath $mailJSONPath -Encoding ASCII
 
@@ -41,7 +41,7 @@ Set-ItemProperty -path 'HKCU:\Software\Mozilla\NativeMessagingHosts\de.kkapsner.
 Run the following command in a terminal:
 ```Shell
 cat ~/.mozilla/native-messaging-hosts/org.keepassxc.keepassxc_browser.json \
- | sed s/keepassxc-browser@keepassxc.org/keepassxc-mail@kkapsner.de/ \
+ | sed 's/keepassxc-browser@keepassxc.org/keepassxc-mail@kkapsner.de", "keepassxc-mail@keepassxc.org/' \
  | sed s/org.keepassxc.keepassxc_browser/de.kkapsner.keepassxc_mail/ \
  > ~/.mozilla/native-messaging-hosts/de.kkapsner.keepassxc_mail.json
 ```
@@ -55,7 +55,7 @@ See https://github.com/kkapsner/keepassxc-mail/issues/95 for further details.
 Run the following command in a terminal:
 ```Shell
 cat ~/Library/Application\ Support/Mozilla/NativeMessagingHosts/org.keepassxc.keepassxc_browser.json \
- | sed s/keepassxc-browser@keepassxc.org/keepassxc-mail@kkapsner.de/ \
+ | sed 's/keepassxc-browser@keepassxc.org/keepassxc-mail@kkapsner.de", "keepassxc-mail@keepassxc.org/' \
  | sed s/org.keepassxc.keepassxc_browser/de.kkapsner.keepassxc_mail/ \
  > ~/Library/Application\ Support/Mozilla/NativeMessagingHosts/de.kkapsner.keepassxc_mail.json
 ln -s ~/Library/Application\ Support/Mozilla/NativeMessagingHosts/ ~/Library/Mozilla/

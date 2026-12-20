@@ -120,10 +120,20 @@ async function run(){
 	const idFiles = await Promise.all(
 		["implementation.js", path.join("modules", "extension.sys.js")].map(f => ModifiedFile.construct(path.join(baseFolder, "experiment", f)))
 	);
-	let lastId = false;
-	for (let id of ["keepassxc-mail@kkapsner.de", "keepassxc-mail@keepassxc.org"]){
-		console.log("creating", id);
-		manifest.browser_specific_settings.gecko.id = id;
+	let lastId = "keepassxc-mail@keepassxc.org";
+	for (let build of [
+		{
+			name: "keepassxc-mail-legacy",
+			id: "keepassxc-mail@kkapsner.de"
+		},
+		{
+			name: "keepassxc-mail",
+			id: "keepassxc-mail@keepassxc.org"
+		}
+	]){
+		console.log("creating", build.name);
+		manifest.name = build.name;
+		manifest.browser_specific_settings.gecko.id = build.id;
 		console.log("updating manifest.json");
 		await fs.promises.writeFile(
 			path.join(baseFolder, "manifest.json"),
@@ -131,9 +141,7 @@ async function run(){
 			{encoding: "utf-8"}
 		);
 		
-		if (lastId){
-			await Promise.all(idFiles.map(f => f.replace(lastId, id)));
-		}
+		await Promise.all(idFiles.map(f => f.replace(lastId, build.id)));
 		
 		const fileName = `${manifest.browser_specific_settings.gecko.id}-${manifest.version}.xpi`.replace(/\s+/g, "-");
 		const filePath = path.join(outputFolder, fileName);
@@ -158,7 +166,7 @@ async function run(){
 			const zipProcess = child_process.spawn("zip", args, {stdio: "inherit"});
 			zipProcess.on("exit", resolve);
 		});
-		lastId = id;
+		lastId = build.id;
 	}
 	
 	await ModifiedFile.restoreAll();

@@ -29,7 +29,7 @@ const Services = function(){
 
 // prepare to load ES modules
 
-const extension = ExtensionParent.GlobalManager.getExtension("keepassxc-mail@kkapsner.de");
+const extension = ExtensionParent.GlobalManager.getExtension("keepassxc-mail@keepassxc.org");
 
 const resProto = Cc[
 	"@mozilla.org/network/protocol;1?name=resource"
