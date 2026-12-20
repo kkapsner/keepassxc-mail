@@ -75,6 +75,8 @@ KeePassXC-Mail uses the following schema to find matching entries for a given se
  * `oauth://{account}`
  * `masterPassword://Thunderbird`
  * `openpgp://{fingerprint of the private key}`
+ * `news://{server name}`
+ * `im://{server name}`
 
 ### Tipp
 

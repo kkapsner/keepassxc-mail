@@ -56,7 +56,7 @@ export const {getCredentialInfoFromStrings, getCredentialInfoFromStringsAndProto
 			useable: !title.notFound && !dialog.notFound,
 			protocol,
 			title: titleRegExp?
-				new RegExp(title.replace(/([\\+*?[^\]$(){}=!|.])/g, "\\$1").replace(/%(?:\d+\\\$)?S/, ".+")):
+				new RegExp(title.replace(/([\\+*?[^\]$(){}=!|.])/g, "\\$1").replace(/%(?:\d+\\\$)?S/g, ".+")):
 				title,
 			dialog,
 			dialogRegExp,
@@ -235,6 +235,18 @@ export const {getCredentialInfoFromStrings, getCredentialInfoFromStringsAndProto
 				otherPlaceholders: ["%2$S", "%3$S", "%4$S"],
 				noLoginRequired: true,
 			});
+		});
+	}
+	
+	const chatI10n = new Localization(["chat/accounts-properties.ftl"], true);
+	if (chatI10n){
+		addDialogType({
+			protocol: "im",
+			title: chatI10n.formatValueSync("password-prompt-title", {accountName: "%1$S@%2$S"}),
+			titleRegExp: true,
+			dialog: chatI10n.formatValueSync("password-prompt-text", {accountName: "%1$S@%2$S"}),
+			hostPlaceholder: "%2$S",
+			loginPlaceholder: "%1$S",
 		});
 	}
 	
