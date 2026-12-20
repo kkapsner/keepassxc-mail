@@ -159,6 +159,10 @@
 		"message": "Não foram encontradas quaisquer senhas.",
 		"description": "No passwords found."
 	},
+	"searchingForHost": {
+		"message": " (searching host {host})",
+		"description": " (searching host {host})"
+	},
 	"retry": {
 		"message": "Volte a tentar",
 		"description": "Retry"
