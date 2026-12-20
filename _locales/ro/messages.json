@@ -159,6 +159,10 @@
 		"message": "No passwords found.",
 		"description": "No passwords found."
 	},
+	"searchingForHost": {
+		"message": " (searching host {host})",
+		"description": " (searching host {host})"
+	},
 	"retry": {
 		"message": "Retry",
 		"description": "Retry"
