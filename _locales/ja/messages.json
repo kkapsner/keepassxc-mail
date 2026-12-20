@@ -159,6 +159,10 @@
 		"message": "パスワードが見つかりませんでした",
 		"description": "No passwords found."
 	},
+	"searchingForHost": {
+		"message": " (searching host {host})",
+		"description": " (searching host {host})"
+	},
 	"retry": {
 		"message": "再試行",
 		"description": "Retry"
