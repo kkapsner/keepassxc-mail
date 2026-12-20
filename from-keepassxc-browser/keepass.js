@@ -27,7 +27,7 @@ keepass.requiredKeePassXC = '2.6.0';
 keepass.serverPublicKey = '';
 
 const DEFAULT_FETCH_TIMEOUT = 5000; // ms
-const MAX_RELATED_ORIGIN_LABELS = 60;
+const MAX_RELATED_ORIGIN_LABELS = 300;
 
 const kpActions = {
     SET_LOGIN: 'set-login',
@@ -66,8 +66,8 @@ keepass.updateCredentials = async function(tab, args = []) {
     try {
         const [ entryId, username, password, url, group, groupUuid ] = args;
 
-        if (containsPlaceholder(username) || containsPlaceholder(password)) {
-            logError('References are not allowed in username or password');
+        if (containsPlaceholder(username) || containsPlaceholder(password) || containsPlaceholder(url)) {
+            logError('References are not allowed in username, password or URL');
             return CreationError.REFERENCES;
         }
 
@@ -669,7 +669,7 @@ keepass.passkeysGet = async function(tab, args = []) {
         const nonce = keepassClient.getNonce();
         const [ publicKey, origin ] = args;
         const passkeyPublicKey = JSON.parse(JSON.stringify(publicKey));
-        const relatedOrigins = await keepass.getPasskeysRelatedOrigins(passkeyPublicKey?.rp?.id);
+        const relatedOrigins = await keepass.getPasskeysRelatedOrigins(passkeyPublicKey?.rpId);
 
         const messageData = {
             action: kpAction,
