@@ -3,6 +3,7 @@ Version 1.20
 new features:
 
 	- added support for XMPP password prompts
+	- show host search in dialog if no passwords were found
 
 changes:
 

@@ -95,7 +95,11 @@ export function updateGUI(guiOperations, credentialInfo, credentialDetails){
 	}
 	const credentials = credentialDetails.credentials;
 	if (!credentials.length){
-		description.setAttribute("value", getTranslation("noPasswordsFound"));
+		let text = getTranslation("noPasswordsFound");
+		if (credentialInfo.host){
+			text += getTranslation("searchingForHost", {host: credentialInfo.host});
+		}
+		description.setAttribute("value", text);
 		document.getElementById("credentials-retry-button").style.display = "";
 		window.sizeToContent();
 		return;
