@@ -62,13 +62,20 @@ function createPromptDataFunctions(promptFunction){
 		});
 	}
 	if (promptFunction.hasOwnProperty("authInfoIndex")){
-		promptDataFunctions.push(function(args){
-			return {
-				host: args[promptFunction.channelIndex].URI.spec,
-				login: args[promptFunction.authInfoIndex].username,
-				realm: args[promptFunction.authInfoIndex].realm,
-			};
-		});
+		if (promptFunction.hasOwnProperty("channelIndex")){
+			promptDataFunctions.push(function(args){
+				const authInfo = args[promptFunction.authInfoIndex];
+				const channel = args[promptFunction.channelIndex];
+				return {
+					host: `${channel.URI.scheme}://${channel.URI.displayHostPort}`,
+					login: authInfo.username,
+					realm: authInfo.realm,
+				};
+			});
+		}
+		else {
+			log("Invalid prompt function definition: authInfoIndex always needs a channelIndex", promptFunction);
+		}
 	}
 	return promptDataFunctions;
 }
@@ -82,6 +89,31 @@ function initPromptFunction(promptFunction, object, objectName){
 	
 	if (!promptFunction.original){
 		log("Unable to find", promptFunction.name, "in", objectName);
+		promptFunction.replacement = promptFunction.original;
+		return;
+	}
+	
+	if (!promptFunction.setCredentials){
+		if (promptFunction.hasOwnProperty("authInfoIndex")){
+			promptFunction.setCredentials = function(args, login, password){
+				const authInfo = args[promptFunction.authInfoIndex];
+				authInfo.username = login;
+				authInfo.password = password;
+			};
+		}
+		else if (promptFunction.hasOwnProperty("passwordObjectIndex")){
+			promptFunction.setCredentials = function(args, login, password){
+				if (promptFunction.hasOwnProperty("usernameObjectIndex")){
+					args[promptFunction.usernameObjectIndex].value = login;
+				}
+				args[promptFunction.passwordObjectIndex].value = password;
+			};
+		}
+		
+	}
+	
+	if (!promptFunction.setCredentials && !promptFunction.createReturnValue){
+		log("Invalid prompt function definition: no method to set or return the result defined", promptFunction);
 		promptFunction.replacement = promptFunction.original;
 		return;
 	}
@@ -102,13 +134,7 @@ function initPromptFunction(promptFunction, object, objectName){
 			}
 			return data;
 		}, false);
-		if (
-			data &&
-			(
-				promptFunction.hasOwnProperty("passwordObjectIndex") ||
-				promptFunction.setCredentials
-			)
-		){
+		if (data){
 			const { credentials } = await requestCredentials({
 				openChoiceDialog: true,
 				host: data.host,
@@ -119,13 +145,9 @@ function initPromptFunction(promptFunction, object, objectName){
 				if (promptFunction.setCredentials){
 					promptFunction.setCredentials(args, credentials[0].login, credentials[0].password);
 				}
-				else {
-					args[promptFunction.passwordObjectIndex].value = credentials[0].password;
-				}
-				
+
 				if (promptFunction.createReturnValue){
-					const returnValue = promptFunction.createReturnValue(credentials[0]);
-					return returnValue;
+					return promptFunction.createReturnValue(credentials[0]);
 				}
 				return true;
 			}

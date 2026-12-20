@@ -1,4 +1,7 @@
+/* globals Ci*/
 import { initPromptFunctions, registerPromptFunctions } from "./utils.sys.js";
+
+// https://searchfox.org/comm-central/source/mailnews/base/src/MsgAsyncPrompter.sys.mjs
 import { MsgAuthPrompt } from "resource:///modules/MsgAsyncPrompter.sys.mjs";
 
 const promptFunctions = [
@@ -8,6 +11,8 @@ const promptFunctions = [
 		titleIndex: 0,
 		textIndex: 1,
 		realmIndex: 2,
+		savePasswordIndex: 3,
+		savePasswordValue: Ci.nsIAuthPrompt.SAVE_PASSWORD_NEVER,
 		passwordObjectIndex: 5,
 	},
 	{
@@ -16,6 +21,9 @@ const promptFunctions = [
 		titleIndex: 0,
 		textIndex: 1,
 		realmIndex: 2,
+		savePasswordIndex: 3,
+		savePasswordValue: Ci.nsIAuthPrompt.SAVE_PASSWORD_NEVER,
+		usernameObjectIndex: 4,
 		passwordObjectIndex: 5,
 	},
 	{
@@ -24,6 +32,8 @@ const promptFunctions = [
 		titleIndex: 0,
 		textIndex: 1,
 		realmIndex: 2,
+		savePasswordIndex: 3,
+		savePasswordValue: Ci.nsIAuthPrompt.SAVE_PASSWORD_NEVER,
 		passwordObjectIndex: 4,
 	},
 	{
@@ -37,19 +47,8 @@ const promptFunctions = [
 	{
 		name: "promptAuth",
 		promptType: "promptUserAndPass",
-		dataFunction: function(args){
-			return {
-				host: `${args[0].URI.scheme}://${args[0].URI.host}`,
-				login: args[2].username,
-			};
-		},
-		// channelIndex: 0,
-		// authInfoIndex: 2,
-		setCredentials: function(args, username, password){
-			args[2].username = username;
-			args[2].password = password;
-		},
-		// passwordObjectIndex: 2,
+		channelIndex: 0,
+		authInfoIndex: 2,
 		savePasswordIndex: 4,
 	},
 ];

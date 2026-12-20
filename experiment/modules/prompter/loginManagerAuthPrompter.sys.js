@@ -1,5 +1,6 @@
 /* globals Services, Ci */
 import { initPromptFunctions, registerPromptFunctions } from "./utils.sys.js";
+// https://searchfox.org/comm-central/source/mozilla/toolkit/components/passwordmgr/LoginManagerAuthPrompter.sys.mjs
 import { LoginManagerAuthPrompter } from "resource://gre/modules/LoginManagerAuthPrompter.sys.mjs";
 import { AppConstants } from "resource://gre/modules/AppConstants.sys.mjs";
 
@@ -40,6 +41,17 @@ const promptFunctions = [
 			};
 		},
 	},
+	{
+		name: "promptAuth",
+		channelIndex: 0,
+		authInfoIndex: 2,
+	},
+	// asyncPromptAuth not implemented because it's special return value and I do not know if it is even used
+	// {
+	// 	name: "asyncPromptAuth",
+	// 	channelIndex: 0,
+	// 	authInfoIndex: 4,
+	// },
 	{
 		name: "prompt",
 		promptType: "promptPassword",

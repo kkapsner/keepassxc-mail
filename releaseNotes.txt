@@ -12,7 +12,7 @@ changes:
 
 fixes:
 
-	- 
+	- support for news:// broken
 
 Version 1.19
 
