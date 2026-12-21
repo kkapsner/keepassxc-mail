@@ -4,16 +4,17 @@ export async function storeCredentials(data){
 	const eventData = await passwordEmitter.emit(
 		"password", data
 	);
-	return eventData.reduce(function(alreadyStored, stored){
+	return eventData?.reduce?.(function(alreadyStored, stored){
 		return alreadyStored || stored;
-	}, false);
+	}, false) || false;
 }
 
 export async function requestCredentials(credentialInfo){
 	const eventData = await passwordRequestEmitter.emit(
 		"password-requested", credentialInfo
 	);
-	return eventData.reduce(function(details, currentDetails){
+	const defaultReturn = {autoSubmit: true, credentials: []};
+	return eventData?.reduce?.(function(details, currentDetails){
 		if (!currentDetails){
 			return details;
 		}
@@ -22,5 +23,5 @@ export async function requestCredentials(credentialInfo){
 			details.credentials = details.credentials.concat(currentDetails.credentials);
 		}
 		return details;
-	}, {autoSubmit: true, credentials: []});
+	}, defaultReturn) || defaultReturn;
 }
