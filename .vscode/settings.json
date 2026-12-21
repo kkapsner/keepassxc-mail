@@ -26,6 +26,7 @@
 		"oauth",
 		"openpgp",
 		"Passwd",
+		"passwordmgr",
 		"pipnss",
 		"startupcache",
 		"stringbundle",
@@ -33,6 +34,8 @@
 		"tooltiptext",
 		"tweetnacl",
 		"wcap",
+		"winget",
+		"XMPP",
 		"XPCOM"
 	],
 	"cSpell.language": "en,de,en-GB",
