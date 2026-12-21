@@ -161,6 +161,10 @@
 				{
 					"version": "1.19.20261018.0",
 					"update_link": "https://keepassxc-mail.kkapsner.de/versions/keepassxc_mail-1.19.20261018.0-tb.xpi"
+				},
+				{
+					"version": "1.20.20261221.2",
+					"update_link": "https://keepassxc-mail.kkapsner.de/versions/keepassxc_mail-1.20.20261221.2-tb.xpi"
 				}
 			]
 		}
